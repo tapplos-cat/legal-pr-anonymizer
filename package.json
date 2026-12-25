@@ -1,0 +1,27 @@
+{
+  "name": "legal-pr-anonymizer",
+  "version": "1.3.1",
+  "description": "Adversarial anti-reidentification anonymization skill and zero-dependency fingerprint scanner for law firm PR articles and case briefings.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "legal-pr-scan": "./scripts/scan.mjs"
+  },
+  "scripts": {
+    "scan": "node scripts/scan.mjs",
+    "test": "node --test tests/scanner.test.mjs tests/privacy.test.mjs"
+  },
+  "keywords": [
+    "legal-tech",
+    "anonymization",
+    "red-team",
+    "agent-skill",
+    "workbuddy",
+    "openclaw",
+    "law-firm-pr",
+    "privacy"
+  ]
+}
