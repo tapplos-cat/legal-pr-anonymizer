@@ -50,15 +50,15 @@ Requires **Node.js >= 18**. No `npm install` needed.
 node scripts/scan.mjs \
   --input examples/raw-draft.md \
   --compare examples/rewritten.md \
-  --keep-lawyers "林致远,苏清岚" \
-  --keep-firms "明衡律师事务所"
+  --keep-lawyers "陈晓峰,陈小峰" \
+  --keep-firms "上海市甲乙丙丁律师事务所"
 
 # Mode B: Scan a surface-anonymized draft vs. L2 rewritten copy
 node scripts/scan.mjs \
   --input examples/surface-anonymized.md \
   --compare examples/rewritten.md \
-  --keep-lawyers "林致远,苏清岚" \
-  --keep-firms "明衡律师事务所"
+  --keep-lawyers "陈晓峰,陈小峰" \
+  --keep-firms "上海市甲乙丙丁律师事务所"
 
 # Run full test suite (scanner + 15-file privacy/cleanliness gate)
 npm test

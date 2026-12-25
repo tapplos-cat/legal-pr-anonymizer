@@ -85,23 +85,23 @@ legal-pr-anonymizer/
 node scripts/scan.mjs \
   --input examples/raw-draft.md \
   --compare examples/rewritten.md \
-  --keep-lawyers "林致远,苏清岚" \
-  --keep-firms "明衡律师事务所" \
+  --keep-lawyers "陈晓峰,陈小峰" \
+  --keep-firms "上海市甲乙丙丁律师事务所" \
   --format md
 
 # 模式 B：扫描已人工表面脱敏初稿并与改写稿量化对拍
 node scripts/scan.mjs \
   --input examples/surface-anonymized.md \
   --compare examples/rewritten.md \
-  --keep-lawyers "林致远,苏清岚" \
-  --keep-firms "明衡律师事务所" \
+  --keep-lawyers "陈晓峰,陈小峰" \
+  --keep-firms "上海市甲乙丙丁律师事务所" \
   --format md
 
 # 输出 JSON 供工作流或 CI 集成（--output 默认排他新建，绝不覆盖原稿或对照稿）
 node scripts/scan.mjs \
   --input examples/raw-draft.md \
-  --keep-lawyers "林致远,苏清岚" \
-  --keep-firms "明衡律师事务所" \
+  --keep-lawyers "陈晓峰,陈小峰" \
+  --keep-firms "上海市甲乙丙丁律师事务所" \
   --format json
 ```
 
@@ -115,7 +115,7 @@ npm test
 
 ## 双模式虚构样例前后对照效果
 
-以本仓库 100% 虚构的股权回购与技术许可商事仲裁案例为例，保留白名单署名 `林致远`、`苏清岚`、`明衡律师事务所`：
+以本仓库 100% 虚构的股权回购与技术许可商事仲裁案例为例，保留白名单署名 `陈晓峰`、`陈小峰`、`上海市甲乙丙丁律师事务所`：
 
 - **模式 A 未脱敏原稿（[examples/raw-draft.md](examples/raw-draft.md)）**：覆盖全部 **6 大指纹类别（26 处单项线索，含 11 处显性身份：合伙企业、有限公司、分公司、银行分行、股票代码、实控人/联系人姓名、手机号、邮箱与项目园区）**，触发全部 **6 项跨句组合风险（含 4 项高危组合）**，静态风险分值 **100/100（高危）**。
 - **模式 B 人工表面脱敏稿（[examples/surface-anonymized.md](examples/surface-anonymized.md)）**：虽已隐去企业全称与联系人，但仍覆盖全部 **6 大指纹类别（16 处单项线索）**，触发全部 **6 项跨句组合风险（含 4 项高危组合）**，静态风险分值仍为 **100/100（高危）**。

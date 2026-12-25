@@ -23,16 +23,16 @@ const TEXT_EXTENSIONS = new Set([
  * 全仓库全部文件（包含 tests/ 与本门禁文件自身）使用统一默认规则检查，绝不豁免任何目录。
  */
 const APPROVED_FICTIONAL_FIRMS = new Set([
-  '明衡律师事务所',
-  '明衡律师事务所上海分所',
+  '上海市甲乙丙丁律师事务所',
+  '上海市甲乙丙丁律师事务所上海分所',
   '明和远景律师事务所',
   '明和远景律师事务所上海分所',
   '北京市明和远景律师事务所',
 ]);
 
 const APPROVED_FICTIONAL_LAWYERS = new Set([
-  '林致远',
-  '苏清岚',
+  '陈晓峰',
+  '陈小峰',
 ]);
 
 const APPROVED_FICTIONAL_DEMO_PERSONS = new Set([
@@ -260,7 +260,7 @@ export function auditTextCleanliness(content, relPath, options = {}) {
     if (APPROVED_FICTIONAL_LAWYERS.has(name)) continue;
     if (GENERIC_LAWYER_PHRASE_RE.test(name)) continue;
     if (
-      /(?:明衡|代理|主办|经办|指导|协办|执业|团队|资深|出庭|保留|声明|该|某|白名单|外部|律所|专业|一般|全部|涉案|原告|被告|申请|对手|对方|客户|知名|优秀|普通|其他|多名|每位|对应|具体|上述|前述|写稿|受保护|保护|未核准|具名)$/.test(
+      /(?:甲乙丙丁|代理|主办|经办|指导|协办|执业|团队|资深|出庭|保留|声明|该|某|白名单|外部|律所|专业|一般|全部|涉案|原告|被告|申请|对手|对方|客户|知名|优秀|普通|其他|多名|每位|对应|具体|上述|前述|写稿|受保护|保护|未核准|具名)$/.test(
         name
       )
     ) {
@@ -405,7 +405,7 @@ test('E3 & F5: 统一默认门禁自证——同一份动态污染文本在全�
   const unapprovedChairmanField = ['董事长：', '周', '致诚', '。'].join('');
   const unapprovedParenContact = ['联系人：', '周', '致诚', '（项目组）。'].join('');
   const unapprovedFirm = ['中正', '博达', '律师事务所'].join('');
-  const suffixClashFirm = ['墨隅', '明衡律师事务所'].join('');
+  const suffixClashFirm = ['墨隅', '上海市甲乙丙丁律师事务所'].join('');
   const unapprovedCompany = ['华兴', '置业', '有限公司'].join('');
   const suffixClashCompany = ['墨隅', '星海有限公司'].join('');
   const mockCaseNo = ['（2023）', '京0101', '财保', '888号'].join('');
@@ -546,7 +546,7 @@ test('E3 & F5: 统一默认门禁自证——同一份动态污染文本在全�
   for (const honorTitle of PUBLIC_LAW_FIRM_HONOR_EXACT_SET) {
     const honorPrefix = honorTitle.replace(/律师事务所$/, '');
     for (const extra of [unknownPrefix, hePrefix, weiPrefix, xiangPrefix]) {
-      const pollutedFirm = `${honorPrefix}${extra}明衡律师事务所`;
+      const pollutedFirm = `${honorPrefix}${extra}上海市甲乙丙丁律师事务所`;
       assert.ok(
         auditTextCleanliness(pollutedFirm, 'tests/polluted.test.mjs').some(
           (v) => v.ruleId === 'UNAPPROVED_LAW_FIRM'
@@ -573,7 +573,7 @@ test('E3 & F5: 统一默认门禁自证——同一份动态污染文本在全�
   }
   assert.deepEqual(
     auditTextCleanliness(
-      '明衡律师事务所曾获全国优秀律师事务所、省市级优秀律师事务所、省级优秀律师事务所、市级优秀律师事务所、北京市优秀律师事务所、上海市十佳律师事务所与年度国际仲裁律师事务所称号。',
+      '上海市甲乙丙丁律师事务所曾获全国优秀律师事务所、省市级优秀律师事务所、省级优秀律师事务所、市级优秀律师事务所、北京市优秀律师事务所、上海市十佳律师事务所与年度国际仲裁律师事务所称号。',
       'tests/clean.test.mjs'
     ),
     []
@@ -581,7 +581,7 @@ test('E3 & F5: 统一默认门禁自证——同一份动态污染文本在全�
 
   // 经核准的干净示例在默认调用下必须 0 误报
   const cleanText =
-    '本工具运行于本地 Node.js 环境，示例律所为明衡律师事务所，主办律师为林致远律师、苏清岚律师，不涉及某科技制造企业隐私。';
+    '本工具运行于本地 Node.js 环境，示例律所为上海市甲乙丙丁律师事务所，主办律师为陈晓峰律师、陈小峰律师，不涉及某科技制造企业隐私。';
   assert.deepEqual(auditTextCleanliness(cleanText, 'README.md'), []);
   assert.deepEqual(auditTextCleanliness(cleanText, 'tests/clean.test.mjs'), []);
   assert.deepEqual(auditPackageZeroDeps({ name: 'clean', version: '1.0.0' }), []);

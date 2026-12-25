@@ -426,7 +426,7 @@ function isProtectedByWhitelist(matchStart, matchEnd, matchText, whitelistSpans)
         return span;
       }
     }
-    // Whitelisted firm covers a shorter inner match or firm + branch suffix (e.g. "明衡律师事务所上海分所")
+    // Whitelisted firm covers a shorter inner match or firm + branch suffix (e.g. "上海市甲乙丙丁律师事务所上海分所")
     if (span.kind === 'firm' && matchStart >= span.start && matchEnd <= span.end) {
       return span;
     }

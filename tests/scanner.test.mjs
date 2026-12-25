@@ -24,18 +24,18 @@ function sha256(filePath) {
 
 test('E1 & F2: 白名单先锁定位置——保护含连接词律所及紧邻企业的白名单律师，精确命中非白名单企业', () => {
   const sample =
-    '近日，明衡律师事务所合伙人林致远律师代理星海精密制造有限公司，就其与宏景股权投资有限公司之间的股权回购纠纷取得胜诉。';
+    '近日，上海市甲乙丙丁律师事务所合伙人陈晓峰律师代理星海精密制造有限公司，就其与宏景股权投资有限公司之间的股权回购纠纷取得胜诉。';
 
   const withWhitelist = scanArticle(sample, {
-    keepLawyers: ['林致远'],
-    keepFirms: ['明衡律师事务所'],
+    keepLawyers: ['陈晓峰'],
+    keepFirms: ['上海市甲乙丙丁律师事务所'],
   });
   const matchedExplicitTexts = withWhitelist.findings
     .filter((f) => f.category === 'explicit_identifier')
     .map((f) => f.match);
 
-  assert.ok(!matchedExplicitTexts.some((t) => t.includes('明衡律师事务所')));
-  assert.ok(!matchedExplicitTexts.some((t) => t.includes('林致远')));
+  assert.ok(!matchedExplicitTexts.some((t) => t.includes('上海市甲乙丙丁律师事务所')));
+  assert.ok(!matchedExplicitTexts.some((t) => t.includes('陈晓峰')));
   assert.ok(matchedExplicitTexts.includes('星海精密制造有限公司'));
   assert.ok(matchedExplicitTexts.includes('宏景股权投资有限公司'));
   assert.equal(withWhitelist.whitelist.retentionRate, 1);
@@ -43,15 +43,15 @@ test('E1 & F2: 白名单先锁定位置——保护含连接词律所及紧邻�
   // 关闭白名单时，律所全称应被显性企业规则命中
   const withoutWhitelist = scanArticle(sample);
   assert.ok(
-    withoutWhitelist.findings.some((f) => f.match === '明衡律师事务所'),
-    '未配置白名单时应识别明衡律师事务所'
+    withoutWhitelist.findings.some((f) => f.match === '上海市甲乙丙丁律师事务所'),
+    '未配置白名单时应识别上海市甲乙丙丁律师事务所'
   );
 
   // F2-1：律所名称内部含连接词“和” + 带长地域前缀 + 同句含普通“有限公司”
   const trickyFirmSample =
-    '近日，由北京市明和远景律师事务所主办律师林致远代理申请人星海有限公司赢得商事仲裁。';
+    '近日，由北京市明和远景律师事务所主办律师陈晓峰代理申请人星海有限公司赢得商事仲裁。';
   const trickyFirmReport = scanArticle(trickyFirmSample, {
-    keepLawyers: ['林致远'],
+    keepLawyers: ['陈晓峰'],
     keepFirms: ['明和远景律师事务所'],
   });
   const trickyExplicit = trickyFirmReport.findings
@@ -67,16 +67,16 @@ test('E1 & F2: 白名单先锁定位置——保护含连接词律所及紧邻�
   assert.equal(trickyFirmReport.whitelist.retentionRate, 1);
 
   const fullPrefixReport = scanArticle(trickyFirmSample, {
-    keepLawyers: ['林致远'],
+    keepLawyers: ['陈晓峰'],
     keepFirms: ['北京市明和远景律师事务所'],
   });
   assert.ok(!fullPrefixReport.findings.some((f) => f.match.includes('律师事务所')));
   assert.ok(fullPrefixReport.findings.some((f) => f.match === '星海有限公司'));
 
   // F2-2：白名单律师姓名紧邻非白名单企业（无“律师”后缀且中间为“代表”）
-  const adjacentLawyerSample = '代理人林致远代表星海有限公司申请仲裁。';
+  const adjacentLawyerSample = '代理人陈晓峰代表星海有限公司申请仲裁。';
   const adjacentReport = scanArticle(adjacentLawyerSample, {
-    keepLawyers: ['林致远'],
+    keepLawyers: ['陈晓峰'],
   });
   const adjacentExplicit = adjacentReport.findings
     .filter((f) => f.category === 'explicit_identifier')
@@ -85,19 +85,19 @@ test('E1 & F2: 白名单先锁定位置——保护含连接词律所及紧邻�
   assert.deepEqual(
     adjacentExplicit,
     ['星海有限公司'],
-    '告警必须精确命中星海有限公司，且绝不得把受保护律师姓名林致远带入显性企业告警'
+    '告警必须精确命中星海有限公司，且绝不得把受保护律师姓名陈晓峰带入显性企业告警'
   );
   // F2-3：白名单律所带分所后缀（含“和”连接词总所 + “由”字前缀 + 分所后缀叠加），保护完整范围且不漏邻接主体
   const branchAndPartnerSample =
-    '明衡律师事务所上海分所林致远律师代理宏景股权投资合伙企业（有限合伙），就星海精密制造有限公司上海分公司与星河银行上海分行监管账户纠纷提起仲裁。';
+    '上海市甲乙丙丁律师事务所上海分所陈晓峰律师代理宏景股权投资合伙企业（有限合伙），就星海精密制造有限公司上海分公司与星河银行上海分行监管账户纠纷提起仲裁。';
   const branchRep = scanArticle(branchAndPartnerSample, {
-    keepLawyers: ['林致远'],
-    keepFirms: ['明衡律师事务所'],
+    keepLawyers: ['陈晓峰'],
+    keepFirms: ['上海市甲乙丙丁律师事务所'],
   });
   const branchExplicit = branchRep.findings
     .filter((f) => f.category === 'explicit_identifier')
     .map((f) => f.match);
-  assert.ok(!branchExplicit.some((t) => t.includes('明衡律师事务所')));
+  assert.ok(!branchExplicit.some((t) => t.includes('上海市甲乙丙丁律师事务所')));
   assert.ok(branchExplicit.includes('宏景股权投资合伙企业（有限合伙）'));
   assert.ok(branchExplicit.includes('星海精密制造有限公司上海分公司'));
   assert.ok(branchExplicit.includes('星河银行上海分行'));
@@ -149,8 +149,8 @@ test('E1 & F2: 白名单先锁定位置——保护含连接词律所及紧邻�
 test('v1.3.0 模式 A：非律师自然人身份字段姓名识别（含无冒号五类诉讼角色）、白名单律师隔离、泛称反例及日期前缀地标裁剪', () => {
   // 1. 冒号与无冒号自然人身份字段（含五类诉讼角色及于/向/和等真实姓氏）、X某形式均应命中，白名单律师受保护
   const personSample =
-    '本案中法定代表人沈墨言、法定代表人：于明轩、联系人：向明轩、联系人：顾明轩、原告顾明轩、原告：于某、被告沈墨言、被告向某、申请人顾明轩、被申请人沈墨言、第三人顾明轩、原告和明轩、原告：顾某及实控人王某涉案，申请人林致远、委托人：林致远（白名单律师同名测试）。';
-  const pRep = scanArticle(personSample, { keepLawyers: ['林致远'] });
+    '本案中法定代表人沈墨言、法定代表人：于明轩、联系人：向明轩、联系人：顾明轩、原告顾明轩、原告：于某、被告沈墨言、被告向某、申请人顾明轩、被申请人沈墨言、第三人顾明轩、原告和明轩、原告：顾某及实控人王某涉案，申请人陈晓峰、委托人：陈晓峰（白名单律师同名测试）。';
+  const pRep = scanArticle(personSample, { keepLawyers: ['陈晓峰'] });
   const pMatches = pRep.findings
     .filter((f) => f.ruleId === 'EXP_PERSON_ROLE_NAME')
     .map((f) => f.match);
@@ -172,7 +172,15 @@ test('v1.3.0 模式 A：非律师自然人身份字段姓名识别（含无冒�
   ]) {
     assert.ok(pMatches.includes(mustHit), `应命中自然人身份姓名：${mustHit}，实际：${JSON.stringify(pMatches)}`);
   }
-  assert.ok(!pMatches.some((m) => m.includes('林致远')), '白名单律师姓名不得被自然人身份规则误报');
+  assert.ok(!pMatches.some((m) => m.includes('陈晓峰')), '白名单律师姓名不得被自然人身份规则误报');
+
+  // 1a. 近音/相近姓名独立隔离：仅声明白名单“陈晓峰”时，仍应准确检出“被告陈小峰”
+  const nearNameRep = scanArticle('申请人陈晓峰、被告陈小峰涉案。', { keepLawyers: ['陈晓峰'] });
+  assert.deepEqual(
+    nearNameRep.findings.filter((f) => f.ruleId === 'EXP_PERSON_ROLE_NAME').map((f) => f.match),
+    ['被告陈小峰'],
+    '近音姓名不得因同姓/相近字发生白名单串联漏报'
+  );
 
   // 1b. F11 回归：连续诉讼谓语叙事（含冒号/无冒号二字及三字姓名、末字含“和”、起诉、一案边界）必须逐人精确命中且不吞入谓语
   const suitNarrative1 = scanArticle('原告顾明轩诉被告沈墨言。原告：李明诉被告沈墨言。原告：李明起诉被告沈墨言。');
@@ -363,15 +371,15 @@ test('F4 & E2: 跨行业通用识别（普通有限公司、顿号/逗号双年�
   assert.ok(landmarkPos.findings.some((f) => f.ruleId === 'FORUM_SPECIFIC_COURT' && f.match === '上海市高级人民法院'));
 
   // 和平广场 + 东城锦绣城改造/建设合同 + 时间节点 + 白名单律师必须触发白名单交叉放大高危组合
-  const hepingCombo = scanArticle('和平广场内发生租赁纠纷。2021年签约。林致远律师。', {
-    keepLawyers: ['林致远'],
+  const hepingCombo = scanArticle('和平广场内发生租赁纠纷。2021年签约。陈晓峰律师。', {
+    keepLawyers: ['陈晓峰'],
   });
   assert.ok(hepingCombo.findings.some((f) => f.ruleId === 'EXP_PROJECT_NAME' && f.match === '和平广场'));
   assert.ok(hepingCombo.combinations.some((c) => c.id === 'COMBO_WHITELIST_CROSS_AMPLIFY'));
   assert.equal(hepingCombo.risk.level, 'high');
 
-  const renCombo = scanArticle('东城锦绣城改造合同纠纷。2021年签约。林致远律师。', {
-    keepLawyers: ['林致远'],
+  const renCombo = scanArticle('东城锦绣城改造合同纠纷。2021年签约。陈晓峰律师。', {
+    keepLawyers: ['陈晓峰'],
   });
   assert.ok(renCombo.findings.some((f) => f.ruleId === 'EXP_PROJECT_NAME' && f.match === '东城锦绣城'));
   assert.ok(renCombo.combinations.some((c) => c.id === 'COMBO_WHITELIST_CROSS_AMPLIFY'));
@@ -382,15 +390,15 @@ test('F4 & E2: 跨行业通用识别（普通有限公司、顿号/逗号双年�
 
   // 改建/投资/建筑施工/配套工程/门店/楼宇及带“双方就”重叠前缀均不得阻断完整地标及白名单交叉放大组合
   for (const bizText of [
-    '双方就东城锦绣城改建合同发生纠纷。2021年签约。林致远律师。',
-    '东城锦绣城改建合同纠纷。2021年签约。林致远律师。',
-    '东城锦绣城投资合同纠纷。2021年签约。林致远律师。',
-    '东城锦绣城建筑施工合同纠纷。2021年签约。林致远律师。',
-    '东城锦绣城配套工程合同纠纷。2021年签约。林致远律师。',
-    '东城锦绣城门店租赁合同纠纷。2021年签约。林致远律师。',
-    '东城锦绣城楼宇管理合同纠纷。2021年签约。林致远律师。',
+    '双方就东城锦绣城改建合同发生纠纷。2021年签约。陈晓峰律师。',
+    '东城锦绣城改建合同纠纷。2021年签约。陈晓峰律师。',
+    '东城锦绣城投资合同纠纷。2021年签约。陈晓峰律师。',
+    '东城锦绣城建筑施工合同纠纷。2021年签约。陈晓峰律师。',
+    '东城锦绣城配套工程合同纠纷。2021年签约。陈晓峰律师。',
+    '东城锦绣城门店租赁合同纠纷。2021年签约。陈晓峰律师。',
+    '东城锦绣城楼宇管理合同纠纷。2021年签约。陈晓峰律师。',
   ]) {
-    const bizRep = scanArticle(bizText, { keepLawyers: ['林致远'] });
+    const bizRep = scanArticle(bizText, { keepLawyers: ['陈晓峰'] });
     assert.ok(
       bizRep.findings.some((f) => f.ruleId === 'EXP_PROJECT_NAME' && f.match === '东城锦绣城'),
       `业务词紧接不应漏检地标：${bizText}`
@@ -404,8 +412,8 @@ test('F4 & E2: 跨行业通用识别（普通有限公司、顿号/逗号双年�
   assert.equal(xinchengNeg.findings.length, 0);
   assert.equal(xinchengNeg.risk.score, 0);
 
-  const xinchengWlNeg = scanArticle('推动新城建设。2021年签约。林致远律师。', {
-    keepLawyers: ['林致远'],
+  const xinchengWlNeg = scanArticle('推动新城建设。2021年签约。陈晓峰律师。', {
+    keepLawyers: ['陈晓峰'],
   });
   assert.equal(xinchengWlNeg.findings.filter((f) => f.ruleId === 'EXP_PROJECT_NAME').length, 0);
   assert.equal(xinchengWlNeg.combinations.length, 0);
@@ -459,8 +467,8 @@ test('F4 & E2: 跨行业通用识别（普通有限公司、顿号/逗号双年�
   assert.equal(singleYear.combinations.some((c) => c.id === 'COMBO_TIMELINE_CHAIN'), false);
 
   const cleanGeneric = scanArticle(
-    '近日，明衡律师事务所林致远律师代理的一起股权回购争议仲裁案取得胜诉。明衡律师事务所是一家合伙制律师事务所。',
-    { keepLawyers: ['林致远'], keepFirms: ['明衡律师事务所'] }
+    '近日，上海市甲乙丙丁律师事务所陈晓峰律师代理的一起股权回购争议仲裁案取得胜诉。上海市甲乙丙丁律师事务所是一家合伙制律师事务所。',
+    { keepLawyers: ['陈晓峰'], keepFirms: ['上海市甲乙丙丁律师事务所'] }
   );
   assert.equal(cleanGeneric.risk.level, 'low');
   assert.equal(cleanGeneric.findings.length, 0);
@@ -488,9 +496,9 @@ test('六大风险类别全覆盖检测（动态构造模拟案号，避免源�
 });
 
 test('F8: compareScans 无基线消减率边界（0→0、0→1 与 非零→0）', () => {
-  const cleanText = '近日，明衡律师事务所林致远律师代理的一起商事争议案件取得胜诉。';
+  const cleanText = '近日，上海市甲乙丙丁律师事务所陈晓峰律师代理的一起商事争议案件取得胜诉。';
   const riskyText = '本案由北仲受理，同步保全了被申请人资产，双方2019年签约、2023年立案。';
-  const wl = { keepLawyers: ['林致远'], keepFirms: ['明衡律师事务所'] };
+  const wl = { keepLawyers: ['陈晓峰'], keepFirms: ['上海市甲乙丙丁律师事务所'] };
 
   const cleanRep = scanArticle(cleanText, wl);
   const riskyRep = scanArticle(riskyText, wl);
@@ -529,8 +537,8 @@ test('G3 & F6 & F7: 双模式（模式 A 未脱敏原稿 + 模式 B 表面脱敏
   const auditText = fs.readFileSync(path.join(ROOT, 'examples', 'redteam-audit-report.md'), 'utf8');
 
   const wl = {
-    keepLawyers: ['林致远', '苏清岚'],
-    keepFirms: ['明衡律师事务所'],
+    keepLawyers: ['陈晓峰', '陈小峰'],
+    keepFirms: ['上海市甲乙丙丁律师事务所'],
   };
 
   const raw = scanArticle(rawText, wl);
@@ -661,7 +669,7 @@ test('G3 & F6 & F7: 双模式（模式 A 未脱敏原稿 + 模式 B 表面脱敏
     );
   }
   assert.ok(
-    balancedParts.body.includes('接受委托后，明衡律师团队全面梳理了增资协议、补充备忘录、投决会议纪要、技术许可交付记录及往来函件。'),
+    balancedParts.body.includes('接受委托后，甲乙丙丁律师团队全面梳理了增资协议、补充备忘录、投决会议纪要、技术许可交付记录及往来函件。'),
     'L2 默认定稿样例应原貌保留原稿无风险的代理团队工作表述'
   );
   assert.ok(skillText.includes('忠实原稿、最小改动'), 'SKILL.md 必须明确将“忠实原稿、最小改动”设为默认原则');
@@ -696,9 +704,9 @@ test('F3: CLI 端到端与路径保护（排他新建、大小写别名、硬链
         '--compare',
         compareCopy,
         '--keep-lawyers',
-        '林致远,苏清岚',
+        '陈晓峰,陈小峰',
         '--keep-firms',
-        '明衡律师事务所',
+        '上海市甲乙丙丁律师事务所',
         '--format',
         'json',
       ],
@@ -771,16 +779,16 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
 
   // 1. 律所尾部荣誉奖项（含全国、省市级、省级、市级、十佳、ALB年度奖项）+ 主任社会兼职履历（含委员会委员、俱乐部联席主席、在机构担任仲裁员、HKIAC仲裁员）+ 白名单署名：必须 0 误报、0 组合、0 分
   const bioAndHonorsSample = [
-    '主办律师：林致远律师｜明衡律师事务所 合伙人',
-    '明衡所连续多年获得全国优秀律师事务所、ALB CHINA “年度国际仲裁律师事务所大奖”入围榜单、北京市优秀律师事务所、上海市十佳律师事务所等荣誉。',
-    '明衡律师事务所荣获省市级优秀律师事务所称号，分所获评省级优秀律师事务所、市级优秀律师事务所。',
-    '事务所创始合伙人、主任苏清岚同时担任香港国际仲裁中心仲裁女性俱乐部（WIA）联席主席、中国国际经济贸易仲裁委员会委员及 HKIAC 仲裁员。',
-    '主任林致远在香港国际仲裁中心担任仲裁员。',
+    '主办律师：陈晓峰律师｜上海市甲乙丙丁律师事务所 合伙人',
+    '甲乙丙丁所连续多年获得全国优秀律师事务所、ALB CHINA “年度国际仲裁律师事务所大奖”入围榜单、北京市优秀律师事务所、上海市十佳律师事务所等荣誉。',
+    '上海市甲乙丙丁律师事务所荣获省市级优秀律师事务所称号，分所获评省级优秀律师事务所、市级优秀律师事务所。',
+    '事务所创始合伙人、主任陈小峰同时担任香港国际仲裁中心仲裁女性俱乐部（WIA）联席主席、中国国际经济贸易仲裁委员会委员及 HKIAC 仲裁员。',
+    '主任陈晓峰在香港国际仲裁中心担任仲裁员。',
   ].join('\n');
 
   const bioRep = scanArticle(bioAndHonorsSample, {
-    keepLawyers: ['林致远', '苏清岚'],
-    keepFirms: ['明衡律师事务所', '明衡所'],
+    keepLawyers: ['陈晓峰', '陈小峰'],
+    keepFirms: ['上海市甲乙丙丁律师事务所', '甲乙丙丁所'],
   });
   assert.equal(
     bioRep.stats.findingCount,
@@ -795,7 +803,7 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
   const honorAdjacentSample =
     '明和远景律师事务所连续多年获得全国优秀律师事务所，代理星海精密制造有限公司；' +
     '全国优秀律师事务所荣誉获得者' +
-    '明衡律师事务所亦参与磋商。';
+    '上海市甲乙丙丁律师事务所亦参与磋商。';
   const honorAdjacentRep = scanArticle(honorAdjacentSample, {
     keepFirms: ['明和远景律师事务所'],
   });
@@ -804,17 +812,17 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
     .map((f) => f.match);
   assert.deepEqual(
     honorAdjacentExplicit,
-    ['星海精密制造有限公司', '明衡律师事务所'],
+    ['星海精密制造有限公司', '上海市甲乙丙丁律师事务所'],
     '荣誉称号豁免绝不得掩盖同句中的真实第三方企业或非白名单律所'
   );
 
   // 3. F2 回归：同句不同分句混合场景——前分句明确委托代理、后分句提获奖，不得因后分句奖项词放行前分句受托律所
   const mixedEntrustAndAwardSample =
-    '被申请人委托明衡律师事务所代理，该所荣获全国优秀律师事务所大奖。';
+    '被申请人委托上海市甲乙丙丁律师事务所代理，该所荣获全国优秀律师事务所大奖。';
   const mixedEntrustRep = scanArticle(mixedEntrustAndAwardSample);
   assert.deepEqual(
     mixedEntrustRep.findings.filter((f) => f.ruleId === 'EXP_COMPANY_ENTITY').map((f) => f.match),
-    ['明衡律师事务所'],
+    ['上海市甲乙丙丁律师事务所'],
     '前分句明确委托代理的律所必须检出，后分句纯荣誉称号应豁免'
   );
 
@@ -841,9 +849,9 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
 
   // 5. 同一仲裁机构在同句兼具“个人履历”与“案件审理”语境：仅保留案件位置报警，精准豁免履历位置
   const dualArbSample =
-    '林致远律师现任香港国际仲裁中心仲裁员，此前代理申请人向香港国际仲裁中心提起仲裁并同步申请财产保全。';
+    '陈晓峰律师现任香港国际仲裁中心仲裁员，此前代理申请人向香港国际仲裁中心提起仲裁并同步申请财产保全。';
   const dualArbRep = scanArticle(dualArbSample, {
-    keepLawyers: ['林致远'],
+    keepLawyers: ['陈晓峰'],
   });
   const dualArbHits = dualArbRep.findings.filter((f) => f.ruleId === 'FORUM_SPECIFIC_ARBITRATION');
   assert.equal(dualArbHits.length, 1, '同句双出现时应仅命中案件审理处的香港国际仲裁中心');
@@ -871,11 +879,11 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
 
   // 7. F6 成对回归：“曾获”获奖动词 + 任职时长“已有十年”均不得误报，且保留“已指定仲裁员”等程序谓语报警
   const f6PairA =
-    '明衡律师事务所曾获全国优秀律师事务所、北京市优秀律师事务所。主任担任香港国际仲裁中心仲裁员已有十年。';
+    '上海市甲乙丙丁律师事务所曾获全国优秀律师事务所、北京市优秀律师事务所。主任担任香港国际仲裁中心仲裁员已有十年。';
   const f6PairB =
-    '明衡律师事务所获得全国优秀律师事务所、北京市优秀律师事务所。主任担任香港国际仲裁中心仲裁员十年。';
+    '上海市甲乙丙丁律师事务所获得全国优秀律师事务所、北京市优秀律师事务所。主任担任香港国际仲裁中心仲裁员十年。';
   for (const sample of [f6PairA, f6PairB]) {
-    const rep = scanArticle(sample, { keepFirms: ['明衡律师事务所'] });
+    const rep = scanArticle(sample, { keepFirms: ['上海市甲乙丙丁律师事务所'] });
     assert.equal(rep.stats.findingCount, 0, `F6 成对样本应 0 误报：${sample}`);
     assert.equal(rep.stats.combinationCount, 0);
     assert.equal(rep.risk.score, 0);
@@ -899,7 +907,7 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
 
   // 9. F9 回归：明确标题下的分行荣誉与社会兼职清单、以及逗号分隔并列荣誉/兼职均应 0 误报，且清单内案件句不豁免
   const f9MultilineList = [
-    '明衡律师事务所',
+    '上海市甲乙丙丁律师事务所',
     '所获荣誉：',
     '全国优秀律师事务所',
     '北京市优秀律师事务所',
@@ -907,14 +915,14 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
     '主任社会兼职：',
     '香港国际仲裁中心仲裁员',
   ].join('\n');
-  const f9MultiRep = scanArticle(f9MultilineList, { keepFirms: ['明衡律师事务所'] });
+  const f9MultiRep = scanArticle(f9MultilineList, { keepFirms: ['上海市甲乙丙丁律师事务所'] });
   assert.equal(f9MultiRep.stats.findingCount, 0, `明确标题下分行荣誉与兼职清单应 0 误报，实际：${JSON.stringify(f9MultiRep.findings)}`);
   assert.equal(f9MultiRep.stats.combinationCount, 0);
   assert.equal(f9MultiRep.risk.score, 0);
 
   const f9CommaParallel =
-    '明衡律师事务所曾获全国优秀律师事务所，北京市优秀律师事务所。主任同时担任中国国际经济贸易仲裁委员会仲裁员，香港国际仲裁中心仲裁员。主任社会兼职：香港国际仲裁中心仲裁员。';
-  const f9CommaRep = scanArticle(f9CommaParallel, { keepFirms: ['明衡律师事务所'] });
+    '上海市甲乙丙丁律师事务所曾获全国优秀律师事务所，北京市优秀律师事务所。主任同时担任中国国际经济贸易仲裁委员会仲裁员，香港国际仲裁中心仲裁员。主任社会兼职：香港国际仲裁中心仲裁员。';
+  const f9CommaRep = scanArticle(f9CommaParallel, { keepFirms: ['上海市甲乙丙丁律师事务所'] });
   assert.equal(f9CommaRep.stats.findingCount, 0, `逗号并列与单行社会兼职应 0 误报，实际：${JSON.stringify(f9CommaRep.findings)}`);
   assert.equal(f9CommaRep.risk.score, 0);
 
@@ -933,8 +941,8 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
     ['EXP_COMPANY_ENTITY:星海精密制造有限公司', 'FORUM_SPECIFIC_ARBITRATION:香港国际仲裁中心'],
     '清单模式下绝不得整段豁免，混入真实实体或案件句必须逐条精准报警'
   );
-  const f9NewVerbAfterComma = '明衡律师事务所曾获全国优秀律师事务所，此后向北京市优秀律师事务所支付服务费。';
-  const f9NewVerbRep = scanArticle(f9NewVerbAfterComma, { keepFirms: ['明衡律师事务所'] });
+  const f9NewVerbAfterComma = '上海市甲乙丙丁律师事务所曾获全国优秀律师事务所，此后向北京市优秀律师事务所支付服务费。';
+  const f9NewVerbRep = scanArticle(f9NewVerbAfterComma, { keepFirms: ['上海市甲乙丙丁律师事务所'] });
   assert.ok(
     f9NewVerbRep.findings.some(
       (f) => f.ruleId === 'EXP_COMPANY_ENTITY' && f.match === '北京市优秀律师事务所'
@@ -950,10 +958,10 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
     ),
     '荣誉清单标题下的非荣誉陈述句绝不得继承标题豁免'
   );
-  const f9CommaPostEntrust = '本所曾获全国优秀律师事务所，' + '全国优秀' + '明衡律师事务所接受被申请人委托代理本案。';
+  const f9CommaPostEntrust = '本所曾获全国优秀律师事务所，' + '全国优秀' + '上海市甲乙丙丁律师事务所接受被申请人委托代理本案。';
   assert.ok(
     scanArticle(f9CommaPostEntrust).findings.some(
-      (f) => f.ruleId === 'EXP_COMPANY_ENTITY' && f.match.includes('明衡律师事务所')
+      (f) => f.ruleId === 'EXP_COMPANY_ENTITY' && f.match.includes('上海市甲乙丙丁律师事务所')
     ),
     '逗号后出现受托律所接受被申请人委托代理本案时必须保留报警'
   );
@@ -1001,11 +1009,11 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
 
   // 10. F10 回归：荣誉修饰语紧邻非白名单受托律所（含“和”/“为”/“向”等字号内部单字）不得裁空主体或截短套用白名单
   const honorMod = '全国优秀';
-  const f10EntrustHonorPrefix = `被申请人委托${honorMod}明衡律师事务所代理。`;
+  const f10EntrustHonorPrefix = `被申请人委托${honorMod}上海市甲乙丙丁律师事务所代理。`;
   const f10Rep = scanArticle(f10EntrustHonorPrefix);
   assert.ok(
     f10Rep.findings.some(
-      (f) => f.ruleId === 'EXP_COMPANY_ENTITY' && f.match === `${honorMod}明衡律师事务所`
+      (f) => f.ruleId === 'EXP_COMPANY_ENTITY' && f.match === `${honorMod}上海市甲乙丙丁律师事务所`
     ),
     '荣誉修饰语紧邻非白名单受托律所时绝不得因前置泛称漏报'
   );
@@ -1017,7 +1025,7 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
     ),
     '荣誉修饰语紧邻含“和”字号的非白名单律所时必须保留完整字号'
   );
-  // 使用已核准“明衡律师事务所”叠加内部单字前缀反例时采用单字拆分构造并校验完整命中（防止源码字面量污染隐私门禁）
+  // 使用已核准“上海市甲乙丙丁律师事务所”叠加内部单字前缀反例时采用单字拆分构造并校验完整命中（防止源码字面量污染隐私门禁）
   const f10SingleCharWord1 = ['其', '和'].join('');
   const f10SingleCharWord2 = ['有', '为'].join('');
   const f10SingleCharWord3 = ['志', '向'].join('');
@@ -1036,19 +1044,19 @@ test('v1.3.1 律所荣誉称号与律师社会兼职履历语境防误报（含�
     '字号含单字“有为”叠加荣誉前缀时不得裁剪为空主体'
   );
   assert.deepEqual(
-    scanArticle(`被申请人委托全国优秀${f10SingleCharWord2}明衡律师事务所代理。`).findings
+    scanArticle(`被申请人委托全国优秀${f10SingleCharWord2}上海市甲乙丙丁律师事务所代理。`).findings
       .filter((f) => f.ruleId === 'EXP_COMPANY_ENTITY')
       .map((f) => f.match),
-    [`全国优秀${f10SingleCharWord2}明衡律师事务所`],
+    [`全国优秀${f10SingleCharWord2}上海市甲乙丙丁律师事务所`],
     '字号含单字“有为”紧邻其他字号时必须完整命中而不得截短'
   );
   assert.deepEqual(
-    scanArticle(`被申请人委托全国优秀${f10SingleCharWord3}明衡律师事务所代理。`, {
-      keepFirms: ['明衡律师事务所'],
+    scanArticle(`被申请人委托全国优秀${f10SingleCharWord3}上海市甲乙丙丁律师事务所代理。`, {
+      keepFirms: ['上海市甲乙丙丁律师事务所'],
     }).findings
       .filter((f) => f.ruleId === 'EXP_COMPANY_ENTITY')
       .map((f) => f.match),
-    [`全国优秀${f10SingleCharWord3}明衡律师事务所`],
+    [`全国优秀${f10SingleCharWord3}上海市甲乙丙丁律师事务所`],
     '字号含单字“志向”紧邻白名单律所字号时绝不得截短后错误套用白名单'
   );
 });
