@@ -1,4 +1,4 @@
-# legal-pr-anonymizer (v1.3.1)
+# legal-pr-anonymizer (v1.3.2)
 
 > **If your anonymized legal case briefing can still be reverse-engineered by an AI in two minutes, it is not anonymized—and if an AI pads it with unsolicited generic commentary, it is not faithful either.**
 
@@ -6,7 +6,7 @@ An open-source, zero-dependency **Agent Skill** (structured according to the sta
 
 ---
 
-## Dual-Mode Support (v1.3.1)
+## Dual-Mode Support (v1.3.2)
 
 - **Mode A — Completely Raw Draft (`examples/raw-draft.md`)**: Handles un-anonymized internal closing notes or draft PR articles containing real company/limited-partnership/branch/bank-branch names, natural-person role names (legal representatives, actual controllers, contacts), case numbers, stock codes, phone/email PII, and named project parks—delivering one-pass explicit + anti-reidentification anonymization while preserving handling lawyers and the law firm.  
   > **Pre-processing data-safety notice**: For confidential raw drafts, run the offline local scanner (`node scripts/scan.mjs`) first and invoke the Agent only inside a compliant, trusted environment (or after replacing explicit client names locally).

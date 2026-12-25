@@ -1,11 +1,11 @@
-# legal-pr-anonymizer｜律所宣传文稿「抗 AI 倒推」双模式对抗式脱敏 Skill（v1.3.1）
+# legal-pr-anonymizer｜律所宣传文稿「抗 AI 倒推」双模式对抗式脱敏 Skill（v1.3.2）
 
 > **防不住 AI 交叉倒推的脱敏，就不算脱敏；擅自加戏扩写的脱敏，也不是好脱敏。**  
 > 专为律所公众号业绩喜报、胜诉案例推文与标书业绩简介打造的免费开源 Agent Skill（按标准 Agent Skills / `SKILL.md` 目录规范适配 **WorkBuddy / OpenClaw / Claude Code / Codex**），自带零外部依赖本地指纹扫描引擎。
 
 ---
 
-## 同时支持两类输入文稿（v1.3.1 双模式）
+## 同时支持两类输入文稿（v1.3.2 双模式）
 
 - **模式 A｜完全未脱敏原稿（Raw Draft）**：直接接收包含真实企业/有限合伙企业/银行分行/分公司全称、法定代表人/实控人/联系人等自然人姓名、案号、股票代码、手机号/邮箱与园区地标的内部结案草稿，一步完成“显性身份脱敏 + 抗 AI 倒推深度加固 + 保留经办律师与律所署名”。  
   > **前置数据安全提醒**：涉及高密客户或未公开仲裁的完全未脱敏原稿，建议**先在本地零联网环境运行 `node scripts/scan.mjs` 扫描摸底**，并仅在律所合规可信环境（或先行替换显性客户名称后）调用 Agent 改写。
@@ -44,15 +44,15 @@
 
 ```text
 legal-pr-anonymizer/
-├── SKILL.md                        # 标准 Agent Skill 入口（v1.3.1 双模式，适配 WorkBuddy / OpenClaw / Claude Code / Codex）
+├── SKILL.md                        # 标准 Agent Skill 入口（v1.3.2 双模式，适配 WorkBuddy / OpenClaw / Claude Code / Codex）
 ├── README.md                       # 中文说明
 ├── README_EN.md                    # English README
 ├── LICENSE                         # MIT License
-├── package.json                    # 零外部依赖包清单（v1.3.1）
+├── package.json                    # 零外部依赖包清单（v1.3.2）
 ├── scripts/
 │   └── scan.mjs                    # 零依赖静态指纹扫描与前后量化对比 CLI（含律所荣誉/社会兼职语境防误报）
 ├── references/
-│   ├── fingerprints.json           # v1.3.1 跨行业双模式指纹与组合规则库（6 大类 18 条规则 + 6 大组合）
+│   ├── fingerprints.json           # v1.3.2 跨行业双模式指纹与组合规则库（6 大类 18 条规则 + 6 大组合）
 │   └── rewrite-playbook.md         # 双模式入口、原貌最小改动改写手册、可选增厚边界及配图核查清单
 ├── examples/
 │   ├── raw-draft.md                # 100% 虚构样例（模式 A）：完全未脱敏原始初稿（含合伙企业/分公司/银行分行/实控人/联系人等）

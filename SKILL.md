@@ -1,16 +1,16 @@
 ---
 name: legal-pr-anonymizer
-version: 1.3.1
+version: 1.3.2
 display_name: 律所公号抗倒推脱敏
 display_name_en: Legal PR Anonymizer
-description: 当用户需要对律所公众号新闻、业绩喜报、胜诉案例推文或标书业绩简介做脱敏、抗 AI 倒推体检，且要求保留主办律师与律所署名时使用。双模式对抗式脱敏技能（v1.3.1），同时支持（模式 A）完全未脱敏的原始结案草稿一步到位全脱敏，以及（模式 B）已初步脱敏初稿的二次“抗 AI 倒推”体检与加固。100% 保留主办/经办律师与律所署名，默认按“忠实原稿、最小改动”原则清除显性身份与高熵准标识符，不擅自扩写无关说教或新增原文没有的章节，并附本地零依赖扫描脚本。
+description: 当用户需要对律所公众号新闻、业绩喜报、胜诉案例推文或标书业绩简介做脱敏、抗 AI 倒推体检，且要求保留主办律师与律所署名时使用。双模式对抗式脱敏技能（v1.3.2），同时支持（模式 A）完全未脱敏的原始结案草稿一步到位全脱敏，以及（模式 B）已初步脱敏初稿的二次“抗 AI 倒推”体检与加固。100% 保留主办/经办律师与律所署名，默认按“忠实原稿、最小改动”原则清除显性身份与高熵准标识符，不擅自扩写无关说教或新增原文没有的章节，并附本地零依赖扫描脚本。
 description_zh: 专为律所公众号新闻、业绩喜报、胜诉推文与标书业绩打造的双模式“抗 AI 倒推”脱敏技能。100% 保留主办律师与律所署名，清除显性身份与高熵准标识符，默认忠实原稿、最小改动不擅自扩写，附本地零依赖扫描脚本。
 description_en: Adversarial dual-mode anti-reidentification anonymization skill for law firm WeChat news, case win posts, and bid briefings. Preserves lawyer and firm attribution, removes explicit identities and high-entropy quasi-identifiers with minimal faithful edits, and includes a local zero-dependency scanner.
 examples_zh: ["请调用 legal-pr-anonymizer 技能，对这篇稿件做 L2 均衡抗倒推脱敏：1.白名单原样保留：律所【上海市XX律师事务所】、律师【张三】（文末署名与律所简介一字不改）；2.严格按默认“忠实原稿、最小改动”原则处理，只消除显性身份和高熵倒推线索，不要擅自新增原文没有的“行业启示/通用风控清单”或扩写段落；3.请严格分开输出：【内部抗倒推风险体检报告】与【可直接发布的脱敏定稿】（如需生成Word，只把脱敏定稿单独存为一个新文件，不要覆盖原稿）。"]
 examples_en: ["Use legal-pr-anonymizer to run L2 balanced anti-reidentification anonymization on this draft, preserving the whitelisted law firm and counsel attribution verbatim, applying minimal faithful edits without adding unrequested commentary, and separating the internal red-team risk report from the publishable clean draft."]
 ---
 
-# 律所宣传文稿「抗 AI 倒推」双模式对抗式脱敏工作流（v1.3.1）
+# 律所宣传文稿「抗 AI 倒推」双模式对抗式脱敏工作流（v1.3.2）
 
 本技能面向律所拟对外发布的业绩喜报、案例复盘或标书简介，同时覆盖**完全未脱敏原稿（模式 A）**与**已初步脱敏稿（模式 B）**两种入口，既能一步清除全部显性身份，又能彻底中和易被外部 AI 交叉倒推出当事人双方的“高熵准标识符”，同时默认保持原稿原有结构、篇幅、文风与专业表达。
 
